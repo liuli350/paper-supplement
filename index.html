@@ -1,14 +1,512 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- <link rel="stylesheet" href="styles.css"> -->
-    <title>First Page</title>
+    <title>HMP - 人体运动预测研究</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config={
+            theme:{
+                extend:{
+                    colors:{
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            200: '#bae6fd',
+                            300: '#7dd3fc',
+                            400: '#38bdf8',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        secondary: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        }
+                    },
+                    borderRadius:{
+                        'none':'0px',
+                        'sm':'2px',
+                        DEFAULT:'4px',
+                        'md':'8px',
+                        'lg':'12px',
+                        'xl':'16px',
+                        '2xl':'20px',
+                        '3xl':'24px',
+                        'full':'9999px',
+                        'button':'4px'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            min-height: 1024px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .skeleton {
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .motion-canvas {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 12px;
+        }
+        .control-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .metric-card {
+            transition: all 0.3s ease;
+        }
+        .metric-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
 </head>
-<body>
-    <h2>This is my first page</h2>
-    <!-- <script src="main.js"></script> -->
+<body class="bg-gray-50">
+    <div class="min-h-screen flex flex-col">
+        <!-- Header -->
+        <header class="bg-white shadow-sm py-6">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <h1 class="text-2xl font-bold text-gray-900 font-['Pacifico']">HMP Research</h1>
+                        <nav class="hidden md:flex space-x-8">
+                            <a href="#overview" class="text-gray-600 hover:text-primary-600 transition-colors">概述</a>
+                            <a href="#results" class="text-gray-600 hover:text-primary-600 transition-colors">结果</a>
+                            <a href="#interactive" class="text-gray-600 hover:text-primary-600 transition-colors">交互</a>
+                            <a href="#metrics" class="text-gray-600 hover:text-primary-600 transition-colors">指标</a>
+                        </nav>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button class="px-4 py-2 bg-primary-600 text-white rounded-button !rounded-button whitespace-nowrap hover:bg-primary-700 transition-colors">
+                            下载论文
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section -->
+        <section class="py-16 bg-gradient-to-br from-blue-50 to-indigo-100">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-4xl font-bold text-gray-900 mb-6 leading-tight">
+                            基于深度学习的人体运动预测<br>
+                            <span class="text-primary-600">Deep Learning for Human Motion Prediction</span>
+                        </h2>
+                        <p class="text-lg text-gray-600 mb-8 leading-relaxed">
+                            本研究提出了一种基于时空注意力机制的新型神经网络架构，能够在复杂场景下实现高精度的人体运动轨迹预测。通过引入多尺度特征融合和时序建模，显著提升了长期预测的准确性。
+                        </p>
+                        <div class="flex flex-wrap gap-4">
+                            <div class="bg-white px-4 py-2 rounded-lg shadow-sm">
+                                <span class="text-sm text-gray-600">作者：</span>
+                                <span class="text-sm font-medium">张伟 · 李娜 · 王强</span>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-lg shadow-sm">
+                                <span class="text-sm text-gray-600">机构：</span>
+                                <span class="text-sm font-medium">清华大学 计算机系</span>
+                            </div>
+                            <div class="bg-white px-4 py-2 rounded-lg shadow-sm">
+                                <span class="text-sm text-gray-600">发表：</span>
+                                <span class="text-sm font-medium">CVPR 2024</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <div class="motion-canvas p-8 h-80 flex items-center justify-center">
+                            <img src="https://ai-public.mastergo.com/ai/img_res/e921c85c7ad7a3e8d1682fb415a19b0b.jpg" 
+                                 alt="人体运动预测可视化" class="w-full h-full object-contain">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Control Panel -->
+        <section id="interactive" class="py-12 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <h3 class="text-3xl font-bold text-gray-900 mb-8 text-center">交互式预测演示</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+                    <!-- Control Panel -->
+                    <div class="lg:col-span-1">
+                        <div class="control-card bg-white p-6 rounded-xl border border-gray-200">
+                            <h4 class="text-lg font-semibold text-gray-900 mb-6">控制面板</h4>
+                            
+                            <div class="space-y-6">
+                                <!-- Model Selection -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">选择模型</label>
+                                    <select id="modelSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                        <option value="transformer">Transformer + LSTM</option>
+                                        <option value="gru">GRU-based</option>
+                                        <option value="cnn">CNN-LSTM</option>
+                                        <option value="attention">Attention-based</option>
+                                    </select>
+                                </div>
+
+                                <!-- Dataset Selection -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">选择数据集</label>
+                                    <select id="datasetSelect" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                                        <option value="cmu">CMU Mocap</option>
+                                        <option value="human36m">Human3.6M</option>
+                                        <option value="amass">AMASS</option>
+                                        <option value="3dpw">3DPW</option>
+                                    </select>
+                                </div>
+
+                                <!-- Prediction Steps -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        预测步数: <span id="stepsValue" class="text-primary-600 font-medium">25</span>
+                                    </label>
+                                    <input type="range" id="stepsSlider" min="10" max="50" value="25" 
+                                           class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                </div>
+
+                                <!-- Learning Rate -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                                        学习率: <span id="lrValue" class="text-primary-600 font-medium">0.001</span>
+                                    </label>
+                                    <input type="range" id="lrSlider" min="0.0001" max="0.01" step="0.0001" value="0.001" 
+                                           class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                                </div>
+                                <!-- Run Button -->
+                                <button id="runButton" class="w-full px-4 py-3 bg-primary-600 text-white rounded-button !rounded-button whitespace-nowrap hover:bg-primary-700 transition-colors">
+                                    <i class="fas fa-play mr-2"></i>
+                                    运行预测
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visualization Area -->
+                    <div class="lg:col-span-3 space-y-8">
+                        <!-- Motion Canvas -->
+                        <div class="motion-canvas p-6 h-96 flex items-center justify-center">
+                            <div id="motionChart" style="width: 100%; height: 100%;"></div>
+                        </div>
+
+                        <!-- Additional Visualizations -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-white p-6 rounded-xl border border-gray-200">
+                                <h5 class="text-lg font-semibold text-gray-900 mb-4">轨迹预测</h5>
+                                <div id="trajectoryChart" style="width: 100%; height: 200px;"></div>
+                            </div>
+                            <div class="bg-white p-6 rounded-xl border border-gray-200">
+                                <h5 class="text-lg font-semibold text-gray-900 mb-4">误差分布</h5>
+                                <div id="errorChart" style="width: 100%; height: 200px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-6">
+                <h3 class="text-3xl font-bold text-gray-900 mb-12 text-center">实验结果与性能对比</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                    <!-- Performance Metrics -->
+                    <div class="bg-white p-8 rounded-xl shadow-sm">
+                        <h4 class="text-xl font-semibold text-gray-900 mb-6">性能指标</h4>
+                        <div class="space-y-4">
+                            <div class="metric-card bg-gray-50 p-4 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">平均绝对误差 (MAE)</span>
+                                    <span class="text-primary-600 font-semibold">0.023 m</span>
+                                </div>
+                            </div>
+                            <div class="metric-card bg-gray-50 p-4 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">均方根误差 (RMSE)</span>
+                                    <span class="text-primary-600 font-semibold">0.031 m</span>
+                                </div>
+                            </div>
+                            <div class="metric-card bg-gray-50 p-4 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">平均角度误差</span>
+                                    <span class="text-primary-600 font-semibold">2.1°</span>
+                                </div>
+                            </div>
+                            <div class="metric-card bg-gray-50 p-4 rounded-lg">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">FID Score</span>
+                                    <span class="text-primary-600 font-semibold">8.4</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Chart -->
+                    <div class="bg-white p-8 rounded-xl shadow-sm">
+                        <h4 class="text-xl font-semibold text-gray-900 mb-6">模型对比</h4>
+                        <div id="comparisonChart" style="width: 100%; height: 300px;"></div>
+                    </div>
+                </div>
+                <!-- Detailed Analysis -->
+                <div class="bg-white p-8 rounded-xl shadow-sm">
+                    <h4 class="text-xl font-semibold text-gray-900 mb-6">详细分析</h4>
+                    <div class="prose max-w-none">
+                        <p class="text-gray-700 mb-4">
+                            我们的方法在 CMU Mocap 数据集上的表现显著优于现有方法。特别是在长期预测任务中，
+                            Transformer + LSTM 架构展现出更好的稳定性和准确性。
+                        </p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-primary-600 mb-2">42%</div>
+                                <div class="text-gray-600">相比基线方法提升</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-primary-600 mb-2">25</div>
+                                <div class="text-gray-600">预测步数</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-primary-600 mb-2">99.2%</div>
+                                <div class="text-gray-600">收敛成功率</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Technical Details -->
+        <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-6">
+                <h3 class="text-3xl font-bold text-gray-900 mb-12 text-center">技术细节</h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-brain text-primary-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 mb-3">网络架构</h4>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            采用编码器-解码器结构，结合时空注意力机制，能够有效捕捉人体运动的时空依赖关系。
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-chart-line text-primary-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 mb-3">训练策略</h4>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            使用渐进式训练和对抗训练相结合的方法，提高了模型的泛化能力和预测稳定性。
+                        </p>
+                    </div>
+                    
+                    <div class="bg-gray-50 p-6 rounded-xl">
+                        <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center mb-4">
+                            <i class="fas fa-database text-primary-600 text-xl"></i>
+                        </div>
+                        <h4 class="text-lg font-semibold text-gray-900 mb-3">数据增强</h4>
+                        <p class="text-gray-600 text-sm leading-relaxed">
+                            实施多种数据增强技术，包括旋转、缩放和噪声注入，增强了模型的鲁棒性。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="bg-gray-900 text-white py-12 mt-auto">
+            <div class="max-w-7xl mx-auto px-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div>
+                        <h5 class="text-lg font-semibold mb-4 font-['Pacifico']">HMP Research</h5>
+                        <p class="text-gray-400 text-sm">
+                            推进人体运动预测技术的发展，为计算机视觉和人机交互领域贡献力量。
+                        </p>
+                    </div>
+                    <div>
+                        <h5 class="text-lg font-semibold mb-4">联系方式</h5>
+                        <div class="text-gray-400 text-sm space-y-2">
+                            <p>📧 zhangwei@tsinghua.edu.cn</p>
+                            <p>🏢 清华大学计算机科学与技术系</p>
+                            <p>📍 北京市海淀区清华园1号</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="text-lg font-semibold mb-4">相关资源</h5>
+                        <div class="text-gray-400 text-sm space-y-2">
+                            <p>📄 论文全文</p>
+                            <p>💻 开源代码</p>
+                            <p>📊 数据集下载</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 text-sm">
+                    <p>&copy; 2024 HMP Research. All rights reserved.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize charts
+        const motionChart = echarts.init(document.getElementById('motionChart'));
+        const trajectoryChart = echarts.init(document.getElementById('trajectoryChart'));
+        const errorChart = echarts.init(document.getElementById('errorChart'));
+        const comparisonChart = echarts.init(document.getElementById('comparisonChart'));
+
+        // Motion chart options
+        const motionOption = {
+            animation: false,
+            title: {
+                text: '3D 人体运动预测',
+                left: 'center',
+                textStyle: { fontSize: 14 }
+            },
+            grid3D: {},
+            xAxis3D: {},
+            yAxis3D: {},
+            zAxis3D: {},
+            series: [{
+                type: 'line3D',
+                data: [
+                    [0, 0, 0], [1, 1, 0.5], [2, 0.5, 1], [3, 1.5, 1.5], 
+                    [4, 1, 2], [5, 2, 2.5], [6, 1.5, 3]
+                ],
+                lineStyle: { width: 4, color: '#0ea5e9' }
+            }]
+        };
+
+        // Trajectory chart options
+        const trajectoryOption = {
+            animation: false,
+            title: { text: '轨迹预测', left: 'center', textStyle: { fontSize: 12 } },
+            xAxis: { type: 'category', data: ['0s', '0.5s', '1s', '1.5s', '2s', '2.5s'] },
+            yAxis: { type: 'value' },
+            series: [{
+                data: [0, 0.8, 1.5, 2.2, 2.8, 3.2],
+                type: 'line',
+                smooth: true,
+                lineStyle: { color: '#0ea5e9', width: 3 }
+            }]
+        };
+
+        // Error chart options
+        const errorOption = {
+            animation: false,
+            title: { text: '预测误差分布', left: 'center', textStyle: { fontSize: 12 } },
+            xAxis: { type: 'category', data: ['10%', '20%', '30%', '40%', '50%'] },
+            yAxis: { type: 'value' },
+            series: [{
+                data: [0.01, 0.015, 0.02, 0.025, 0.03],
+                type: 'bar',
+                itemStyle: { color: '#0ea5e9' }
+            }]
+        };
+
+        // Comparison chart options
+        const comparisonOption = {
+            animation: false,
+            title: { text: '不同方法性能对比', left: 'center' },
+            tooltip: { trigger: 'axis' },
+            legend: { data: ['我们的方法', 'LSTM', 'GRU', 'CNN-LSTM'], top: '10%' },
+            radar: {
+                indicator: [
+                    { name: 'MAE', max: 0.05 },
+                    { name: 'RMSE', max: 0.05 },
+                    { name: '角度误差', max: 5 },
+                    { name: 'FID', max: 15 },
+                    { name: '收敛率', max: 100 },
+                    { name: '速度', max: 100 }
+                ],
+                center: ['50%', '55%'],
+                radius: 80
+            },
+            series: [{
+                type: 'radar',
+                data: [
+                    { value: [0.023, 0.031, 2.1, 8.4, 99.2, 85], name: '我们的方法' },
+                    { value: [0.035, 0.045, 3.2, 12.1, 95.8, 70], name: 'LSTM' },
+                    { value: [0.038, 0.048, 3.5, 13.2, 94.5, 65], name: 'GRU' },
+                    { value: [0.042, 0.052, 4.1, 15.8, 92.3, 75], name: 'CNN-LSTM' }
+                ]
+            }]
+        };
+
+        // Set chart options
+        motionChart.setOption(motionOption);
+        trajectoryChart.setOption(trajectoryOption);
+        errorChart.setOption(errorOption);
+        comparisonChart.setOption(comparisonOption);
+
+        // Update slider values
+        document.getElementById('stepsSlider').addEventListener('input', function() {
+            document.getElementById('stepsValue').textContent = this.value;
+        });
+
+        document.getElementById('lrSlider').addEventListener('input', function() {
+            document.getElementById('lrValue').textContent = this.value;
+        });
+
+        // Run button functionality
+        document.getElementById('runButton').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> 运行中...';
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-play mr-2"></i> 运行预测';
+                // Update charts with new data based on selected parameters
+                updateCharts();
+            }, 2000);
+        });
+
+        function updateCharts() {
+            // Simulate updating chart data based on selected parameters
+            const model = document.getElementById('modelSelect').value;
+            const dataset = document.getElementById('datasetSelect').value;
+            
+            // Simple update for demonstration
+            const newTrajectoryData = Array.from({length: 6}, (_, i) => Math.random() * 3 + i * 0.5);
+            trajectoryChart.setOption({
+                series: [{
+                    data: newTrajectoryData,
+                    type: 'line',
+                    smooth: true,
+                    lineStyle: { color: '#0ea5e9', width: 3 }
+                }]
+            });
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            motionChart.resize();
+            trajectoryChart.resize();
+            errorChart.resize();
+            comparisonChart.resize();
+        });
+    </script>
 </body>
 </html>
